@@ -126,3 +126,28 @@ export function storeLastKid(kidId) {
     // Storage can be unavailable; the board just opens collapsed.
   }
 }
+
+// Everything this device remembers about a kid, forgotten when they
+// are removed from the family.
+//
+// Their rows in Firestore go with them, but a device keeps its own
+// notes: a half-finished session, which card to open on, how long
+// their HIIT rounds were. Left behind, the session would restore a
+// timer for someone who no longer exists, and the HIIT settings would
+// be waiting for whoever gets that id next — nobody, since the ids
+// are random, but a leak is a leak.
+//
+// The keys are listed by the modules that own them rather than
+// guessed at here, so adding one later is a change in one place.
+export function forgetKid(kidId, perKidKeys = []) {
+  clearSession(kidId)
+  try {
+    if (localStorage.getItem(LAST_KID_STORAGE_KEY) === kidId) {
+      localStorage.removeItem(LAST_KID_STORAGE_KEY)
+    }
+    for (const key of perKidKeys) localStorage.removeItem(key)
+  } catch {
+    // Storage can be unavailable. The rows are already gone; what is
+    // left is a note about a kid who isn't there, which nothing reads.
+  }
+}

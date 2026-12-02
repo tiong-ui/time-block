@@ -185,6 +185,13 @@ export const STRINGS = {
   savingName: { zh: '儲存中…', en: 'Saving…' },
   nameSaved: { zh: '改好了！', en: 'Saved!' },
   nameNeeded: { zh: '要有個名字才行', en: 'A name is needed' },
+  deleteKid: { zh: '🗑️ 移除這個小朋友', en: '🗑️ Remove this kid' },
+  deleteKidTitle: { zh: '要移除{name}嗎？', en: 'Remove {name}?' },
+  deleteKidLocked: { zh: '這件事需要大人的密碼', en: 'This one needs the grown-up PIN' },
+  deleteKidBody: { zh: '{name}總共賺到的 {earned} 顆星星、還沒用掉的 {balance} 顆，還有全部的星星紀錄，都會一起消失。', en: "All {earned} stars {name} has ever earned, the {balance} still unspent, and the whole star log go too." },
+  deleteKidForever: { zh: '拿不回來囉！', en: "There's no getting them back!" },
+  deleteKidYes: { zh: '移除', en: 'Remove' },
+  deletingKid: { zh: '移除中…', en: 'Removing…' },
 
   // Family setup
   setUpStarJar: { zh: '幫孩子建立星星罐，專心就能收集星星。', en: 'Set up a Star Jar your kids can fill as they focus.' },
@@ -235,6 +242,7 @@ export const STRINGS = {
   errLoadKids: { zh: '無法載入小孩的資料。{detail}請檢查網路後再試一次。', en: "Couldn't load your kids' profiles.{detail} Check your connection and try again." },
   errSaveAvatar: { zh: '目前無法儲存。{detail}請檢查網路後再試一次。', en: "Couldn't save that right now.{detail} Check your connection and try again." },
   errSaveName: { zh: '名字目前存不起來。{detail}請檢查網路後再試一次。', en: "Couldn't save the name right now.{detail} Check your connection and try again." },
+  errDeleteKid: { zh: '目前刪不掉。{detail}請檢查網路後再試一次。', en: "Couldn't delete right now.{detail} Check your connection and try again." },
 }
 
 // A placeholder value can itself be bilingual ({ zh, en }) — an

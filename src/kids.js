@@ -4,7 +4,11 @@ import {
   collection,
   doc,
   addDoc,
+  deleteDoc,
+  getDocs,
+  limit,
   onSnapshot,
+  query,
   updateDoc,
   increment,
   runTransaction,
@@ -13,7 +17,7 @@ import {
 } from 'firebase/firestore'
 import { db, authReady } from './firebase.js'
 import { starBalance } from './stars.js'
-import { earnedEntry, spentEntry, newLedgerEntry } from './ledger.js'
+import { earnedEntry, spentEntry, newLedgerEntry, ledgerCollection } from './ledger.js'
 
 function kidsCollection(familyCode) {
   return collection(db, 'families', familyCode, 'kids')
@@ -127,6 +131,37 @@ export async function renameKid(familyCode, kidId, name) {
   await authReady
   const ref = doc(db, 'families', familyCode, 'kids', kidId)
   await updateDoc(ref, { name })
+}
+
+// Removing a kid from the family.
+//
+// Firestore does not delete a document's subcollections with it, so
+// deleting the kid alone would leave their whole star ledger behind:
+// invisible, still stored, still paid for, and still there in an
+// export. The entries go first, in batches, then the kid.
+//
+// The order matters the other way too. If this stops halfway — a
+// flaky connection, a closed lid — what is left is a kid with part of
+// their history, which still reads as a kid. Deleting the doc first
+// would leave the history with nobody to belong to.
+export const DELETE_BATCH_SIZE = 400
+
+export async function deleteKid(familyCode, kidId) {
+  await authReady
+  let removed = 0
+  for (;;) {
+    const page = await getDocs(query(ledgerCollection(familyCode, kidId), limit(DELETE_BATCH_SIZE)))
+    if (page.empty) break
+    const batch = writeBatch(db)
+    page.docs.forEach(entry => batch.delete(entry.ref))
+    await batch.commit()
+    removed += page.size
+    // A short page means that was the last of them. Asking again would
+    // cost a round trip to be told nothing.
+    if (page.size < DELETE_BATCH_SIZE) break
+  }
+  await deleteDoc(doc(db, 'families', familyCode, 'kids', kidId))
+  return { ledgerEntriesRemoved: removed }
 }
 
 // A name is a name: the same rule wherever one is typed, so adding a

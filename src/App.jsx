@@ -3,8 +3,11 @@ import { THEMES, DEFAULT_THEME, THEME_STORAGE_KEY } from './themes'
 import { errorDetail } from './errorMessage.js'
 import { tBoth } from './i18n.js'
 import { loadStoredFamilyCode, storeFamilyCode } from './family.js'
-import { watchKids, addKid, updateKidAvatar, renameKid } from './kids.js'
+import { watchKids, addKid, updateKidAvatar, renameKid, deleteKid } from './kids.js'
 import { watchActivities } from './activities.js'
+import { forgetKid } from './session.js'
+import { perKidKey, EXERCISE_STORAGE_KEY, REST_STORAGE_KEY } from './hiit.js'
+import { ACTIVITY_STORAGE_KEY } from './activities.js'
 import FamilySetupScreen from './FamilySetupScreen.jsx'
 import KidPickerScreen from './KidPickerScreen.jsx'
 import FocusBoard from './FocusBoard.jsx'
@@ -120,6 +123,20 @@ export default function App() {
     await renameKid(familyCode, openKidIdRef.current, name)
   }
 
+  async function handleDeleteKid() {
+    const kidId = openKidIdRef.current
+    await deleteKid(familyCode, kidId)
+    // Only once the rows are gone: a failed delete has to leave this
+    // device's notes alone, or a retry would restore a timer it had
+    // already forgotten how to describe.
+    forgetKid(kidId, [
+      perKidKey(ACTIVITY_STORAGE_KEY, kidId),
+      perKidKey(EXERCISE_STORAGE_KEY, kidId),
+      perKidKey(REST_STORAGE_KEY, kidId),
+    ])
+    backToBoard()
+  }
+
   const starKid = kids.find(k => k.id === openKidId) ?? null
 
   if (stage === 'family-setup') {
@@ -212,9 +229,13 @@ export default function App() {
       return (
         <div className="app">
           <EditKidScreen
+            familyCode={familyCode}
             kid={starKid}
+            unlocked={grownUpUnlocked}
+            onUnlock={() => setGrownUpUnlocked(true)}
             onSaveName={handleRenameKid}
             onSaveAvatar={handleUpdateAvatar}
+            onDelete={handleDeleteKid}
             onBack={backToBoard}
           />
         </div>
