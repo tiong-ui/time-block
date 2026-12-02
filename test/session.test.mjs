@@ -5,7 +5,7 @@ globalThis.localStorage = {
   setItem: (k, v) => store.set(k, String(v)),
   removeItem: k => store.delete(k),
 }
-const { saveSession, loadSession, loadSessions, clearSession } = await import('../src/session.js')
+const { saveSession, loadSession, loadSessions, clearSession, storeLastKid, loadLastKid, forgetKid } = await import('../src/session.js')
 let pass = 0, fail = 0
 const eq = (a, e, n) => { const ok = JSON.stringify(a) === JSON.stringify(e); ok ? pass++ : fail++
   console.log(`${ok ? '✅' : '❌'} ${n}${ok ? '' : `\n   got ${JSON.stringify(a)} want ${JSON.stringify(e)}`}`) }
@@ -27,6 +27,32 @@ store.set('focus-timer-running-session', 'not json{')
 eq(loadSession(T0), null, 'corrupt json -> null, no throw')
 store.set('focus-timer-running-session', JSON.stringify({ endAt: 'soon' }))
 eq(loadSession(T0), null, 'garbage fields -> null, no throw')
+// --- forgetting a kid who was removed from the family ---
+// Their rows in Firestore go with them, but a device keeps its own
+// notes, and a note about someone who no longer exists would restore
+// a timer for nobody.
+saveSession('gone', { startedAt: T0, endAt: T0 + 600000, totalMs: 600000 })
+saveSession('stays', { startedAt: T0, endAt: T0 + 600000, totalMs: 600000 })
+storeLastKid('gone')
+store.set('focus-timer-hiit-exercise:gone', '45')
+store.set('focus-timer-last-activity:gone', 'piano')
+store.set('focus-timer-hiit-exercise:stays', '30')
+
+forgetKid('gone', ['focus-timer-hiit-exercise:gone', 'focus-timer-last-activity:gone'])
+
+eq(loadSession('gone', T0 + 60000), null, 'a removed kid\'s saved session goes')
+eq(loadSession('stays', T0 + 60000)?.status, 'running', 'and nobody else\'s does')
+eq(loadLastKid(), null, 'the board stops opening on them')
+eq(store.get('focus-timer-hiit-exercise:gone'), undefined, 'their round lengths go')
+eq(store.get('focus-timer-last-activity:gone'), undefined, 'and the task they last picked')
+eq(store.get('focus-timer-hiit-exercise:stays'), '30', "but a sibling's settings are left alone")
+
+// The pointer only clears when it was pointing at them.
+storeLastKid('stays')
+forgetKid('gone', [])
+eq(loadLastKid(), 'stays', 'removing someone else does not forget who the board opens on')
+clearSession('stays')
+
 console.log(`-- storage: ${pass} passed, ${fail} failed --\n`)
 
 // --- restoredTimerState ---

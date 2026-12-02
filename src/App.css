@@ -2145,3 +2145,40 @@ h1 .t-en {
     height: 26px;
   }
 }
+
+/* ── Removing a kid ──
+   The one irreversible thing in the app, so it does not sit among the
+   ordinary controls looking like one of them. */
+.danger-btn {
+  margin-top: 18px;
+  color: var(--danger-ink, #c0392b);
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.danger-btn:hover {
+  opacity: 1;
+}
+
+.delete-confirm-btn {
+  background: #c0392b;
+  color: #fff;
+}
+
+.delete-confirm-btn:hover:not(:disabled) {
+  background: #a93226;
+}
+
+.delete-confirm-btn:disabled {
+  opacity: 0.6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .danger-btn {
+    color: #ff8a7a;
+  }
+
+  :root:not([data-theme='light']) .delete-confirm-btn {
+    background: #d64535;
+  }
+}

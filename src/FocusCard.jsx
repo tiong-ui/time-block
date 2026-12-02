@@ -154,6 +154,18 @@ export default function FocusCard({
     setAlarmRinging(false)
   }
 
+  // A card can go away mid-session: a kid removed from the family, a
+  // board rebuilt around them. The alarm was booked on the audio clock
+  // and knows nothing about React, so left alone it goes off later with
+  // nothing on screen able to turn it off. Only refs are touched, so
+  // the first render's closure is as good as any.
+  useEffect(() => () => {
+    cancelCuesRef.current?.()
+    cancelCuesRef.current = null
+    alarmRef.current?.stop()
+    alarmRef.current = null
+  }, [])
+
   // Books the finishing alarm — and, for HIIT, every work/rest switch —
   // on the Web Audio clock up front. That clock keeps running while the
   // tab is hidden, so the timer is still heard with the screen off.
